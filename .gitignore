@@ -1,0 +1,10 @@
+/extension/bin/
+/dist/
+/node_modules/
+**/node_modules/
+*.vsix
+__pycache__/
+.vscode-test/
+AI-Worklog/
+*.csv
+*.log

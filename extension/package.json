@@ -1,0 +1,18 @@
+{
+  "name": "ai-worklog", "displayName": "AI Worklog", "description": "Lokale Copilot-Zeiterfassung, Aufgaben und Buchungsvorschläge.", "version": "0.1.0", "publisher": "ai-worklog-local", "engines": {"vscode": "^1.100.0"}, "categories": ["Other"], "main": "./extension.js", "extensionKind": ["ui"], "activationEvents": ["onStartupFinished", "onView:aiWorklog.sidebar"], "capabilities": {"untrustedWorkspaces": {"supported": false}, "virtualWorkspaces": {"supported": false}},
+  "contributes": {
+    "viewsContainers": {"activitybar": [{"id":"aiWorklog","title":"AI Worklog","icon":"media/timer.svg"}]},
+    "views": {"aiWorklog": [{"id":"aiWorklog.sidebar","name":"Worklog"}]},
+    "commands": [
+      {"command":"aiWorklog.dashboard","title":"AI Worklog: Dashboard öffnen"},
+      {"command":"aiWorklog.setup","title":"AI Worklog: Einrichtung reparieren"},
+      {"command":"aiWorklog.pause","title":"AI Worklog: Tracking pausieren"},
+      {"command":"aiWorklog.resume","title":"AI Worklog: Tracking fortsetzen"},
+      {"command":"aiWorklog.removeHooks","title":"AI Worklog: Hooks entfernen (vor Deinstallation)"},
+      {"command":"aiWorklog.folder","title":"AI Worklog: Datenordner öffnen"},
+      {"command":"aiWorklog.diagnosis","title":"AI Worklog: Diagnose"},
+      {"command":"aiWorklog.refresh","title":"AI Worklog: Aktualisieren","icon":"$(refresh)"}
+    ],
+    "menus":{"view/title":[{"command":"aiWorklog.refresh","when":"view == aiWorklog.sidebar","group":"navigation"}]}
+  }
+}

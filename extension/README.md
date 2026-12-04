@@ -1,72 +1,136 @@
 # AI Worklog – VS Code Extension
 
-**Version 0.1.0 / Preview** · Windows x64 · lokaler Copilot-Harness
+**Lokale Tätigkeitsdokumentation und Buchungsvorbereitung für GitHub Copilot.**
 
-Lokale Erfassung der Copilot-Auftragslaufzeit, Aufgabenverwaltung und Buchungsvorschläge. Keine SQL-Datenbank, kein Worklog-Webserver, keine externe Worklog-API und keine Python-/Node-Installation für Anwender. Die Copilot-Modellkommunikation ist davon unabhängig.
+AI Worklog erfasst die Bearbeitungsdauer von Copilot-Aufträgen, dokumentiert Tätigkeiten und Ergebnisse und ordnet sie Aufgaben sowie definierten Buchungspositionen zu. Das Dashboard in VS Code fasst die Aktivitäten projekt- und chatübergreifend zusammen.
 
-## Installation
+`0.1.0 Preview` · `Windows x64` · `Lokale CSV-Speicherung`
 
-1. Laufende Copilot-Aufträge beenden. In VS Code `Extensions → … → Install from VSIX…` wählen, die Datei `ai-worklog-0.1.0-win32-x64.vsix` installieren. Bei Bedarf VS Code neu laden. Windows x64 und ein aktueller VS Code mit lokalem Copilot-Session-Target sind erforderlich. Workspace-Vertrauen und Unternehmensrichtlinien beachten.
-2. Die Extension aktiviert sich automatisch. Bei einer erkannten alten portablen Worklog-Installation erscheint eine einmalige Sicherheitsabfrage: „Übernehmen“. Nur bestätigen, wenn alte Chats beendet sind. Die alte Hook-Datei wird außerhalb des Hook-Verzeichnisses gesichert und am selben Pfad ersetzt; bestehende CSV-Daten bleiben erhalten.
-3. In der Activity Bar das Uhr-Symbol wählen und Dashboard öffnen. Alternativ `Strg+Shift+P` → `AI Worklog: Dashboard öffnen`.
-4. Neuen lokalen Copilot-Chat starten, `/hooks` prüfen, einen kleinen Testauftrag senden und Dashboard sowie Diagnose kontrollieren. Die Anzeige „Hooks registriert“ bestätigt nur die Registrierung, nicht die tatsächliche Ausführung. Wenn erforderlich, Sitzung/VS Code neu starten.
-5. Unter „Buchungen“ eine Buchungsposition anlegen, unter „Aufgaben“ passende Aufgaben und fachliche Markdown-Definitionen pflegen. Neue Copilot-Sessions bekommen den aktualisierten Katalog. Automatische Zuordnung durch das Modell ist nicht garantiert; bei fehlender Zuordnung im Dashboard nachpflegen.
+## Installation aus dem Repository
 
-## Nutzung
+### Voraussetzungen
 
-- Datumsauswahl im Dashboard für vergangene Tage; Tages-KPIs, Gruppen nach technischer Task-ID, einzelne Aktivitäten, Start-/Endzeit, Ergebnis, Zuordnung.
-- Statusleiste und Sidebar werden regelmäßig aktualisiert. Buchungsübersicht gruppiert nach Buchungs-ID und kann als CSV exportiert werden. Task-/Buchungssummen können sich überschneiden. Die Gesamtdauer ist die Vereinigung der gültigen Intervalle. Unvollständige Aktivitäten zählen nicht als gemessene Zeit.
-- `AI Worklog: Diagnose`: Output-Kanal mit registriertem Pfad und aktuellen Hook-Ereignissen. Kein vollständiger Prompt wird gespeichert. Tätigkeitsbeschreibungen können vertrauliche Informationen enthalten und sollten vor Weitergabe geprüft werden.
-- `AI Worklog: Tracking pausieren` / `… fortsetzen`: globale Erfassung pausieren bzw. aktivieren. Wenn während einer laufenden Aktivität pausiert wird, kann deren Abschluss fehlen; möglichst vorher Aufträge beenden.
-- **Vor Deaktivierung oder Deinstallation** `AI Worklog: Hooks entfernen (vor Deinstallation)` ausführen. Die globalen Hooks liegen außerhalb des Extension-Ordners und VS Code bietet keinen verlässlichen Uninstall-Callback für sämtliche Fälle. Die Engine bleibt absichtlich im stabilen lokalen Verzeichnis und die Daten werden nicht gelöscht. Alternativ bei bereits entfernter Extension nur die als eigene erkannte `ai-worklog-portable.json` entfernen (Eigentümer `ai-worklog-extension-v1`). Nicht andere Hooks löschen. Vorher Copilot-Sessions beenden.
+- Windows x64 und aktuelles VS Code (mindestens 1.100, mit Unterstützung für lokale Copilot-Agent-Hooks).
+- GitHub Copilot mit lokalem Copilot-Session-Target und aktivierten bzw. erlaubten Hooks.
+- Für den einmaligen Build aus dem Quellcode: Git, Go ab 1.23 und Python 3.
 
-## Daten
+### 1. Repository klonen und Extension bauen
+
+Im PowerShell-Terminal ausführen:
+
+```powershell
+git clone https://github.com/Frxnklyn/AI-Worklog-VS-Code-Extansion.git
+cd AI-Worklog-VS-Code-Extansion
+python scripts/build.py
+```
+
+Das Build-Skript kompiliert die Worklog Engine und erzeugt das Installationspaket im Verzeichnis `dist/`.
+
+### 2. Extension installieren
+
+Laufende Copilot-Aufträge vorher beenden. Im selben Terminal ausführen:
+
+```powershell
+code --install-extension .\dist\ai-worklog-0.1.0-win32-x64.vsix
+```
+
+Alternativ in VS Code unter **Extensions → … → Install from VSIX…** die erzeugte VSIX auswählen. Bei Bedarf VS Code neu laden.
+
+### 3. Einrichtung und erster Start
+
+1. Die Extension richtet die lokale Engine, die Datenverzeichnisse und ihre globalen Copilot-Hooks automatisch ein.
+2. Falls eine ältere portable Worklog-Installation erkannt wird, die Übernahme nach Beendigung aller alten Chats bestätigen. Vorhandene CSV-Daten bleiben erhalten; fremde Hooks und persönliche Instructions werden nicht überschrieben.
+3. Das Worklog-Uhrsymbol in der Activity Bar wählen oder über `Strg+Shift+P` den Befehl `AI Worklog: Dashboard öffnen` ausführen.
+4. Einen neuen lokalen Copilot-Chat starten und `/hooks` prüfen. Einen kleinen Testauftrag senden und danach Dashboard sowie `AI Worklog: Diagnose` kontrollieren.
+
+Für die Nutzung der fertigen VSIX sind weder Go noch Python oder Node.js erforderlich. Es gibt keinen zusätzlichen Server und keine Datenbank.
+
+> Sobald eine fertige VSIX als [GitHub Release](https://github.com/Frxnklyn/AI-Worklog-VS-Code-Extansion/releases) bereitgestellt wird, kann sie direkt installiert werden. Dann entfällt der lokale Build.
+
+## Funktionen
+
+| Funktion | Beschreibung |
+| --- | --- |
+| Automatische Erfassung | Start, Ende und Dauer eines Copilot-Auftrags über globale Hooks erfassen. |
+| Tätigkeitsdokumentation | Copilot ergänzt Aufgabenname, Tätigkeitsart, Beschreibung und Ergebnis. |
+| Aufgabenidentifikation | Jira-Ticketnummern oder lokale Aufgaben-IDs verwenden. |
+| Parallele Chats | Aktivitäten mehrerer lokaler Sessions und Projekte in einer gemeinsamen Tagesdatei erfassen. |
+| Tagesdashboard | Aufgaben gruppieren, einzelne Aktivitäten öffnen und vergangene Tage auswählen. |
+| Zeitberechnung | Überschneidungen bei der Tagesgesamtdauer nicht doppelt zählen; unvollständige Aktivitäten ohne gültiges Ende nicht als gemessene Zeit werten. |
+| Aufgabenkatalog | Aufgaben und fachliche Markdown-Definitionen anlegen, bearbeiten und deaktivieren. |
+| Buchungskatalog | Buchungsnummern und Buchungstexte pflegen. |
+| KI-Zuordnung | Copilot kann passende aktive Katalogaufgaben anhand des fachlichen Kontexts auswählen. |
+| Manuelle Korrektur | Aufgabenzuordnungen im Dashboard ändern oder entfernen. |
+| Buchungsübersicht | Zeiten nach Buchungsposition gruppieren, Buchungstexte kopieren und Vorschläge als CSV exportieren. |
+| Statusleiste und Diagnose | Tageszeit anzeigen, Tracking pausieren/fortsetzen, Hook-Registrierung und Logs prüfen. |
+
+## Wie funktioniert AI Worklog?
+
+Die Hooks erfassen die Zeit unabhängig vom Modell. Copilot soll vor Abschluss einer relevanten Bearbeitung die fachlichen Metadaten über die lokale Engine ergänzen.
+
+```mermaid
+flowchart TD
+    A[Neuer lokaler Copilot-Chat] --> B[SessionStart: Worklog-Kontext und Aufgabenkatalog laden]
+    B --> C[Benutzer sendet Auftrag]
+    C --> D[UserPromptSubmitted: Startzeit und Session erfassen]
+    D --> E[Copilot bearbeitet den Auftrag]
+    E --> F{Metadaten übermittelt?}
+    F -- Ja --> G[Tätigkeit, Ergebnis und optionale Katalogaufgabe speichern]
+    F -- Nein --> H[Aktivität ohne vollständige Metadaten]
+    G --> I[AgentStop: Endzeit erfassen]
+    H --> I
+    E -. Session endet ohne Abschluss .-> J[SessionEnd: Aktivität als unvollständig markieren]
+    I --> K[Lokale Tages-CSV aktualisieren]
+    J --> K
+    K --> L[Dashboard und Statusleiste aktualisieren]
+    K --> M[Buchungsübersicht und CSV-Export]
+    L -. Nächster Auftrag .-> C
+```
+
+## Aufgaben und Buchungen
+
+Unter **Buchungen** wird zunächst eine Buchungsposition mit Nummer und Buchungstext angelegt. Unter **Aufgaben** werden fachliche Aufgaben mit einer passenden Buchungsposition verknüpft. Eine Markdown-Definition beschreibt, welche Tätigkeiten dazugehören und welche nicht. Neue Copilot-Sessions erhalten den aktualisierten Katalog.
+
+Die technische Aufgaben-ID (z. B. ein Jira-Ticket) bleibt von der Katalogaufgabe und der Buchungsposition getrennt. Dadurch können verschiedene Tickets zu derselben Buchungsposition gehören.
+
+```mermaid
+flowchart LR
+    A[Copilot-Aktivität] --> B[Technische Aufgaben-ID]
+    A --> C{Passende Katalogaufgabe?}
+    D[tasks.csv] --> C
+    E[Markdown-Definitionen] --> C
+    C -- Eindeutig --> F[Katalogaufgabe]
+    C -- Unklar --> G[Nicht zugeordnet]
+    F --> H[Buchungsposition aus bookings.csv]
+    G --> I[Manuelle Zuordnung im Dashboard]
+    I --> F
+    H --> J[Buchungsübersicht]
+    J --> K[CSV-Export zur Prüfung]
+```
+
+**Beispiel:** Die Tickets `DEV-101` und `DEV-102` werden der Katalogaufgabe `GENAI-DEV` und damit der Buchungsposition `10021` zugeordnet. Die Buchungsübersicht gruppiert deren erfasste Laufzeiten und zeigt den hinterlegten Buchungstext an. Die IDs sind fiktiv.
+
+## Lokale Daten
 
 ```text
 %USERPROFILE%/AI-Worklog/
-  daily/YYYY-MM-DD.csv       # bestehende Spalten + Katalog-/Buchungszuordnung
-  tasks/tasks.csv            # task_id, task_name, project, booking_id, active, context_file
-  bookings/bookings.csv      # booking_id, booking_number, booking_text, active
-  definitions/<task_id>.md   # fachliche Abgrenzung
-  sessions/*.json            # Laufzeitstatus
-  logs/YYYY-MM-DD.log        # technische Ereignisse
-  exports/YYYY-MM-DD-bookings.csv
-  backups/                   # alte Hook-Registrierung bei Migration
+├── daily/YYYY-MM-DD.csv          # Eine CSV pro Tag mit den Aktivitäten
+├── tasks/tasks.csv               # Aufgabenkatalog
+├── bookings/bookings.csv         # Buchungsnummern und Buchungstexte
+├── definitions/<task_id>.md      # Fachliche Zuordnungsregeln
+├── exports/YYYY-MM-DD-bookings.csv
+├── sessions/                     # Laufende Session-Zustände
+├── logs/                         # Technische Diagnose
+└── backups/                      # Gesicherte alte Hook-Konfiguration
 ```
 
-Die Engine befindet sich nach Setup unter `%LOCALAPPDATA%/AI-Worklog-Extension/engine/` mit inhaltsbezogenem Dateinamen. Die Hook-Registrierung verwendet `%USERPROFILE%/.copilot/hooks/ai-worklog-portable.json` bzw. `COPILOT_HOME/hooks`. Die bestehende globale Copilot-Instructions-Datei wird nicht verändert. Der Hook `sessionStart` liefert ergänzenden Kontext, `userPromptSubmitted` startet, `agentStop` beendet und `sessionEnd` markiert unvollständige Aktivitäten. Copilot ergänzt Metadaten über die Engine-CLI. Toolfreigaben werden nicht umgangen. Neue Chats sind für aktualisierten Katalog bzw. Hook-Änderungen erforderlich.
+Worklog überträgt keine Daten an einen eigenen externen Dienst. Copilots eigene Modellkommunikation bleibt davon unabhängig; der bereitgestellte Aufgabenkontext kann vom Copilot-Modell verarbeitet werden. Keine vertraulichen Worklog-Dateien ins Repository einchecken. CSV-Dateien während laufender Erfassung nicht direkt bearbeiten.
 
-CSV-Dateien sind UTF-8 mit BOM und Semikolon. Vorhandene Tagesdateien werden gelesen und beim Schreiben um fehlende neue Spalten erweitert; der ursprüngliche Aktivitätsdatensatz wird nicht dupliziert. Historische Buchungstexte sind als Momentaufnahme gespeichert; Änderungen am Katalog wirken nicht automatisch rückwirkend. Das ursprüngliche portable Worklog und die neue Extension dürfen nicht parallel schreiben: deren Sperrimplementierungen sind nicht dieselben. Keine direkten CSV-Bearbeitungen während aktiver Aufträge; die Engine serialisiert ihre eigenen Schreibzugriffe mit OS-Dateisperren und ersetzt CSV-Dateien über temporäre Dateien. Wenn Excel einen Schreibzugriff blockiert, schließen und Diagnose prüfen. Backups der Daten vor größeren Änderungen empfohlen.
+## Wichtige Hinweise
 
-## Repository / Entwicklung
+- **Copilot-Laufzeit ist keine menschliche Arbeitszeit.** Buchungsvorschläge sind zu prüfen; Zeitgruppen können sich überschneiden. Eine automatische Kundenabrechnung ist nicht vorgesehen.
+- Die fachliche Dokumentation und automatische Zuordnung hängen vom Modell und den Toolfreigaben ab. Fehlende Zuordnungen lassen sich manuell korrigieren.
+- Version 0.1.0 ist eine Preview. Simulierte Hook-Ereignisse und Engine-Tests wurden durchgeführt; der vollständige Windows-Live-Test mit VS Code und Copilot steht noch aus. Wochen-/Monatsansicht, Timeline und PhpStorm sind nicht Bestandteil dieser Version.
+- Vor Deaktivierung oder Deinstallation laufende Aufträge beenden und `AI Worklog: Hooks entfernen (vor Deinstallation)` ausführen. Die lokalen Daten bleiben erhalten. Die alte portable Installation nicht gleichzeitig weiterbetreiben.
 
-```text
-engine/          Go-Engine, plattformabhängige Dateisperren
-extension/       VS Code Extension (JavaScript), Webview und Manifest
-scripts/         Build und VSIX-Paketierung
- tests/          Engine-Integrationstests und Auswertungslogik
-```
-
-Die Engine wurde als native EXE neu implementiert, statt Python einzubetten. Go wird nur beim Build benötigt; die Extension hat keine npm-Laufzeitabhängigkeiten. Die Engine ist unabhängig von der IDE, eine spätere PhpStorm-Anbindung ist möglich.
-
-Voraussetzungen für Entwickler: Go 1.23 oder neuer, Python 3 für das lokale Paketierungsskript und Integrationstests, Node.js für JS-Tests. Für reguläre Releases aktuelle unterstützte Go-Version verwenden und Windows-Integrationstests ausführen.
-
-```bash
-python scripts/build.py
-python tests/test_engine.py
-node tests/test_extension.js
-```
-
-`build.py` kompiliert Windows x64 und erzeugt eine lokal installierbare VSIX mit OPC-Manifest. Optional kann auf einem Entwicklungsrechner mit npm-Zugriff `npx @vscode/vsce package --no-dependencies --target win32-x64 --allow-missing-repository --skip-license` im `extension/`-Ordner verwendet werden (zuvor Engine bauen und README dort ablegen). Der bereitgestellte VSIX wurde ohne vsce von einem eigenen Paketierungsskript erzeugt, da npm-Zugriff nicht verfügbar war.
-
-Die VSIX-Datei als GitHub Release Asset ablegen, nicht in der regulären Git-Historie. Publisher `ai-worklog-local` vor einer Marketplace-Veröffentlichung prüfen/anpassen. Lizenz für eigenen Code noch nicht festgelegt. Die Go-Runtime-Lizenz ist mitgeliefert. Keine persönlichen Worklog-Daten, CSV-Dateien, Logs, Zugangsdaten oder individuellen Instructions ins Repository einchecken.
-
-## Teststatus / Grenzen
-
-- Native Windows x64 EXE erfolgreich cross-kompiliert; Linux-Version der Engine mit simulierten Hook-Ereignissen getestet.
-- Tests: alte CSV, Katalog, Annotation, doppelte Stop-Ereignisse, manuelle Zuordnung, 16 parallele Aktivitäten, Mitternacht, unvollständige Aktivitäten, Pause, Resume, ungültige IDs, Zeitüberschneidungen und CSV-Escaping.
-- **Nicht getestet:** VSIX-Installation und echter Copilot-Lifecycle unter Windows, Windows-Dateisperren/Antivirus/Unternehmensrichtlinien, UI in echter VS-Code-Webview. Paket ist daher Preview, kein Produktionsrelease.
-- Funktioniert nur für lokal unterstützte Copilot-Hooks. Keine zuverlässige menschliche Arbeitszeit, keine automatische Kundenabrechnung, keine automatische Erfassung manueller Arbeit. Die Zuordnung hängt von Modellverhalten und Katalogqualität ab.
-- Erste Version mit Tagesauswahl, nicht mit gesonderter Wochen-/Monatsansicht oder Timeline. Keine manuelle Arbeitszeiterfassung, kein PhpStorm-Plugin.
-
-Technische Referenz: https://code.visualstudio.com/docs/agent-customization/hooks und https://code.visualstudio.com/api/references/activation-events
+Lizenz: [MIT](https://github.com/Frxnklyn/AI-Worklog-VS-Code-Extansion/blob/main/LICENSE).
